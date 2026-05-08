@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sopa de Letras PRO</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+body {
+    background: #f8f9fa;
+    text-align: center;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(12, 35px);
+    gap: 4px;
+    justify-content: center;
+    margin: 20px;
+}
+
+.cell {
+    width: 35px;
+    height: 35px;
+    background: white;
+    border: 1px solid #ccc;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.selected {
+    background: #0d6efd;
+    color: white;
+}
+
+.found {
+    background: #198754;
+    color: white;
+}
+</style>
+</head>
+
+<body class="container py-4">
+
+<h2>🧩 Sopa de Letras PRO</h2>
+
+<h5>Puntuación: <span id="score">0</span></h5>
+<h5>Tiempo: <span id="time">0</span> s</h5>
+
+<div id="grid" class="grid"></div>
+
+<h5>Palabras:</h5>
+<ul id="words"></ul>
+
+<h5>🏆 Ranking:</h5>
+<ul id="ranking"></ul>
+
+<script>
+const originalWords = ["SOL","LUNA","MAR","JAVA","HTML","CSS","NUBE"];
+let words = [...originalWords];
+const size = 12;
+
+let grid = [];
+let isMouseDown = false;
+let selectedCells = [];
+
+let score = localStorage.getItem("score") || 0;
+document.getElementById("score").innerText = score;
+
+// TIMER
+let time = 0;
+setInterval(() => {
+    time++;
+    document.getElementById("time").innerText = time;
+}, 1000);
+
+// DIRECCIONES
+const directions = [
+    [0,1], [1,0], [1,1], [-1,1]
+];
+
+// Crear grid
+function createGrid() {
+    grid = Array.from({ length: size }, () => Array(size).fill(""));
+}
+
+// Colocar palabras en múltiples direcciones
+function placeWords() {
+    words.forEach(word => {
+        let placed = false;
+
+        while (!placed) {
+            let dir = directions[Math.floor(Math.random()*directions.length)];
+            let row = Math.floor(Math.random()*size);
+            let col = Math.floor(Math.random()*size);
+
+            let fits = true;
+
+            for (let i=0;i<word.length;i++) {
+                let r = row + dir[0]*i;
+                let c = col + dir[1]*i;
+
+                if (r<0||c<0||r>=size||c>=size || (grid[r][c] !== "" && grid[r][c] !== word[i])) {
+                    fits = false;
+                    break;
+                }
+            }
+
+            if (fits) {
+                for (let i=0;i<word.length;i++) {
+                    let r = row + dir[0]*i;
+                    let c = col + dir[1]*i;
+                    grid[r][c] = word[i];
+                }
+                placed = true;
+            }
+        }
+    });
+}
+
+// Rellenar letras
+function fillGrid() {
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (let i=0;i<size;i++) {
+        for (let j=0;j<size;j++) {
+            if (grid[i][j] === "") {
+                grid[i][j] = letters[Math.floor(Math.random()*letters.length)];
+            }
+        }
+    }
+}
+
+// Dibujar
+function drawGrid() {
+    const gridDiv = document.getElementById("grid");
+    gridDiv.innerHTML = "";
+
+    grid.forEach((row,i)=>{
+        row.forEach((letter,j)=>{
+            const cell = document.createElement("div");
+            cell.classList.add("cell");
+            cell.innerText = letter;
+
+            cell.addEventListener("mousedown", ()=>{
+                isMouseDown = true;
+                select(cell, letter);
+            });
+
+            cell.addEventListener("mouseover", ()=>{
+                if (isMouseDown) select(cell, letter);
+            });
+
+            cell.addEventListener("mouseup", ()=>{
+                isMouseDown = false;
+                checkWord();
+            });
+
+            gridDiv.appendChild(cell);
+        });
+    });
+
+    document.body.onmouseup = () => isMouseDown = false;
+}
+
+// Seleccionar
+function select(cell, letter) {
+    if (!cell.classList.contains("selected") && !cell.classList.contains("found")) {
+        cell.classList.add("selected");
+        selectedCells.push({cell, letter});
+    }
+}
+
+// Verificar palabra
+function checkWord() {
+    let formed = selectedCells.map(c=>c.letter).join("");
+    let reversed = formed.split("").reverse().join("");
+
+    if (words.includes(formed) || words.includes(reversed)) {
+        selectedCells.forEach(c=>{
+            c.cell.classList.remove("selected");
+            c.cell.classList.add("found");
+        });
+
+        let foundWord = words.includes(formed) ? formed : reversed;
+        words = words.filter(w=>w!==foundWord);
+
+        score = parseInt(score) + 15;
+        localStorage.setItem("score", score);
+        document.getElementById("score").innerText = score;
+
+        updateWordList();
+
+        if (words.length === 0) endGame();
+    } else {
+        selectedCells.forEach(c=>c.cell.classList.remove("selected"));
+    }
+
+    selectedCells = [];
+}
+
+// Lista palabras
+function updateWordList() {
+    const list = document.getElementById("words");
+    list.innerHTML = "";
+    words.forEach(w=>{
+        let li = document.createElement("li");
+        li.innerText = w;
+        list.appendChild(li);
+    });
+}
+
+// Ranking
+function saveRanking() {
+    let ranking = JSON.parse(localStorage.getItem("ranking")) || [];
+    ranking.push({score, time});
+    ranking.sort((a,b)=> b.score - a.score);
+    ranking = ranking.slice(0,5);
+    localStorage.setItem("ranking", JSON.stringify(ranking));
+}
+
+function showRanking() {
+    let ranking = JSON.parse(localStorage.getItem("ranking")) || [];
+    const list = document.getElementById("ranking");
+    list.innerHTML = "";
+
+    ranking.forEach(r=>{
+        let li = document.createElement("li");
+        li.innerText = `Puntos: ${r.score} - Tiempo: ${r.time}s`;
+        list.appendChild(li);
+    });
+}
+
+// Fin del juego
+function endGame() {
+    saveRanking();
+    showRanking();
+
+    Swal.fire({
+        title: "🎉 ¡Felicidades!",
+        text: `Terminaste en ${time} segundos`,
+        icon: "success"
+    });
+}
+
+// INIT
+createGrid();
+placeWords();
+fillGrid();
+drawGrid();
+updateWordList();
+showRanking();
+</script>
+
+</body>
+</html>

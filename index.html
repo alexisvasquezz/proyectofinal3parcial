@@ -1,0 +1,242 @@
+# ☀️ Centro de Control Solar
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro de Control Solar</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    background: radial-gradient(circle at center, #1a1a2e, #000000);
+    font-family:'Orbitron', sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+.stars{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background-image:
+      radial-gradient(white 1px, transparent 1px),
+      radial-gradient(white 1px, transparent 1px);
+    background-size: 50px 50px;
+    background-position: 0 0, 25px 25px;
+    opacity:0.2;
+    animation: moveStars 60s linear infinite;
+}
+
+@keyframes moveStars{
+    from{transform:translateY(0);}
+    to{transform:translateY(100px);}
+}
+
+.sun-system{
+    position:relative;
+    width:700px;
+    height:700px;
+}
+
+.sun{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    width:220px;
+    height:220px;
+    border-radius:50%;
+    background: radial-gradient(circle, #fff176, #ff9800, #ff5722);
+    box-shadow:
+      0 0 40px #ff9800,
+      0 0 80px #ff5722,
+      0 0 120px #ff9800;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    z-index:2;
+    animation: pulse 4s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:translate(-50%, -50%) scale(1);}
+    50%{transform:translate(-50%, -50%) scale(1.05);}
+    100%{transform:translate(-50%, -50%) scale(1);}
+}
+
+.sun h1{
+    font-size:24px;
+    color:white;
+    text-shadow:0 0 10px black;
+}
+
+.orbit{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:500px;
+    height:500px;
+    transform:translate(-50%, -50%);
+    border:1px dashed rgba(255,255,255,0.15);
+    border-radius:50%;
+    animation: rotate 40s linear infinite;
+}
+
+@keyframes rotate{
+    from{transform:translate(-50%, -50%) rotate(0deg);}
+    to{transform:translate(-50%, -50%) rotate(360deg);}
+}
+
+.planet{
+    position:absolute;
+    width:110px;
+    height:110px;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    font-size:13px;
+    font-weight:bold;
+    color:white;
+    text-decoration:none;
+    transition:0.4s;
+    box-shadow:0 0 20px rgba(255,255,255,0.3);
+    overflow:hidden;
+}
+
+.planet:hover{
+    transform:scale(1.15);
+    box-shadow:0 0 35px white;
+}
+
+.planet span{
+    padding:8px;
+}
+
+.p1{ top:-55px; left:195px; background:linear-gradient(135deg,#00c6ff,#0072ff); }
+.p2{ top:80px; right:-55px; background:linear-gradient(135deg,#ff512f,#dd2476); }
+.p3{ bottom:80px; right:-55px; background:linear-gradient(135deg,#00b09b,#96c93d); }
+.p4{ bottom:-55px; left:195px; background:linear-gradient(135deg,#f7971e,#ffd200); }
+.p5{ bottom:80px; left:-55px; background:linear-gradient(135deg,#8e2de2,#4a00e0); }
+
+.info{
+    position:absolute;
+    bottom:20px;
+    width:100%;
+    text-align:center;
+    color:#aaa;
+    font-size:14px;
+}
+
+@media(max-width:768px){
+    .sun-system{
+        width:95vw;
+        height:95vw;
+    }
+
+    .orbit{
+        width:80vw;
+        height:80vw;
+    }
+
+    .planet{
+        width:80px;
+        height:80px;
+        font-size:10px;
+    }
+
+    .p1{ top:-40px; left:calc(50% - 40px); }
+    .p2{ top:18%; right:-40px; }
+    .p3{ bottom:18%; right:-40px; }
+    .p4{ bottom:-40px; left:calc(50% - 40px); }
+    .p5{ bottom:18%; left:-40px; }
+
+    .sun{
+        width:150px;
+        height:150px;
+    }
+
+    .sun h1{
+        font-size:18px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<div class="sun-system">
+
+    <div class="sun">
+        <h1>☀️<br>Centro Solar</h1>
+    </div>
+
+    <div class="orbit">
+
+        <a class="planet p1" href="./crucigrama.html" target="_self">
+            <span>🧩 Crucigrama</span>
+        </a>
+
+        <a class="planet p2" href="./cuestionario.html" target="_self">
+            <span>🌎 Quiz</span>
+        </a>
+
+        <a class="planet p3" href="./snake.html" target="_self">
+            <span>🐍 Snake</span>
+        </a>
+
+        <a class="planet p4" href="./sopa de letras}.html" target="_self">
+            <span>🔎 Sopa Letras</span>
+        </a>
+
+        <a class="planet p5" href="./sudoku.html" target="_self">
+            <span>🎲 Sudoku</span>
+        </a>
+
+    </div>
+
+</div>
+
+<div class="info">
+    Sistema de Control Solar • Acceso rápido a todos tus juegos
+</div>
+
+</body>
+</html>
+```
+
+## Cómo usarlo
+
+1. Guarda este archivo como `index.html`
+2. Pon TODOS los archivos en la misma carpeta:
+
+   * `index.html`
+   * `crucigrama.html`
+   * `cuestionario.html`
+   * `snake.html`
+   * `sopa de letras}.html`
+   * `sudoku.html`
+3. Abre `index.html`
+4. Al hacer clic en cualquier planeta entrarás directamente al juego correspondiente 🚀
+
+⚠️ IMPORTANTE:
+Si un juego no abre:
+
+* revisa que el nombre del archivo sea EXACTAMENTE igual
+* no cambies extensiones
+* no pongas los archivos en carpetas distintas
